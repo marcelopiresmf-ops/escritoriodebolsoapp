@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Escritório de Bolso">
+<meta name="theme-color" content="#F6F4F0">
+<title>Escritório de Bolso</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{background:#F6F4F0;color:#1B2B4B;transition:background .3s,color .3s}
+body.dk{background:#0E1525;color:#E4DFD5}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.sb{height:env(safe-area-inset-top,44px);min-height:20px;flex-shrink:0}
+.hd{padding:4px 20px 10px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.hd .logo{display:flex;align-items:center;gap:8px}
+.hd .logo-icon{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#B8962E,#96790F);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:800;box-shadow:0 2px 8px rgba(184,150,46,0.3)}
+body.dk .hd .logo-icon{background:linear-gradient(135deg,#D4AD3C,#C9A84C)}
+.hd h1{font-size:18px;font-weight:800;color:#B8962E;letter-spacing:-0.5px}
+body.dk .hd h1{color:#D4AD3C}
+.hdr{display:flex;align-items:center;gap:8px}
+.tgl{width:36px;height:36px;border-radius:10px;background:#E8E4DC;border:1px solid rgba(27,43,75,0.08);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+body.dk .tgl{background:#1C2844;border-color:rgba(212,173,60,0.06)}
+.ct{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.ct::-webkit-scrollbar{display:none}
+.pd{padding:0 16px 20px}
+.tb{display:flex;justify-content:space-around;align-items:center;padding:8px 0;padding-bottom:calc(env(safe-area-inset-bottom,8px) + 50px);background:#FFF;border-top:1px solid rgba(27,43,75,0.08);flex-shrink:0}
+body.dk .tb{background:#131C2E;border-color:rgba(212,173,60,0.06)}
+.ti{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;cursor:pointer;position:relative;font-family:inherit;min-width:56px}
+.ti svg{width:22px;height:22px;stroke:#8896A7;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.ti span{font-size:9.5px;color:#8896A7;transition:color .2s}
+.ti.on svg{stroke:#B8962E;stroke-width:2}
+.ti.on span{color:#B8962E;font-weight:700}
+body.dk .ti svg{stroke:#6B7A94}body.dk .ti.on svg{stroke:#D4AD3C}body.dk .ti.on span{color:#D4AD3C}body.dk .ti span{color:#6B7A94}
+.ti .bd{position:absolute;top:0;right:10px;min-width:16px;height:16px;border-radius:8px;background:#DC2626;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+body.dk .ti .bd{background:#FB7185}
+.ti.on::before{content:'';position:absolute;top:-4px;width:18px;height:3px;border-radius:2px;background:#B8962E}
+body.dk .ti.on::before{background:#D4AD3C}
+
+/* Cards */
+.cd{background:#FFF;border-radius:16px;padding:16px;border:1px solid rgba(27,43,75,0.06);box-shadow:0 1px 3px rgba(27,43,75,0.04);margin-bottom:10px}
+body.dk .cd{background:#172036;border-color:rgba(255,255,255,0.04);box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.cd:active{transform:scale(0.985);transition:transform .1s}
+
+/* Welcome Card */
+.wc{background:linear-gradient(145deg,#1B2B4B,#0F1A2E);border-radius:20px;padding:20px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+body.dk .wc{background:linear-gradient(145deg,#1E3055,#0E1525)}
+.wc .glow{position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:rgba(212,173,60,0.06)}
+
+/* Stats Row */
+.sr{display:flex;gap:8px}
+.sc{flex:1;border-radius:12px;padding:12px;border:1px solid rgba(27,43,75,0.08)}
+body.dk .sc{border-color:rgba(212,173,60,0.06)}
+.sc.nr{background:#F0EDE7;border:1.5px solid rgba(184,150,46,0.25)}body.dk .sc.nr{background:#1C2844;border-color:rgba(212,173,60,0.2)}
+.sc.dg{background:rgba(212,173,60,0.1);border:2px solid rgba(212,173,60,0.4);box-shadow:0 0 12px rgba(212,173,60,0.15)}
+body.dk .sc.dg{background:rgba(212,173,60,0.1);border-color:rgba(212,173,60,0.4);box-shadow:0 0 12px rgba(212,173,60,0.15)}
+
+/* Buttons */
+.bt{display:block;width:100%;background:linear-gradient(135deg,#B8962E,#96790F);border:none;border-radius:12px;padding:14px;color:#FFF;font-size:13px;font-weight:700;cursor:pointer;text-align:center;margin-top:8px;font-family:inherit}
+body.dk .bt{background:linear-gradient(135deg,#D4AD3C,#C9A84C);color:#0E1525}
+.bt:active{opacity:0.85;transform:scale(0.97)}
+.bo{background:transparent;border:1px solid rgba(27,43,75,0.08);color:#5F6D7E;box-shadow:none}
+body.dk .bo{border-color:rgba(212,173,60,0.06);color:#8D9BB5}
+.brow{display:flex;gap:8px;margin-top:8px}.brow .bt{flex:1;margin-top:0}
+.bsm{padding:10px 16px;font-size:12px;width:auto;display:inline-block;border-radius:10px;margin:4px 4px 4px 0}
+
+/* Tags & Labels */
+.ul{font-size:10px;font-weight:600;padding:3px 8px;border-radius:16px;letter-spacing:0.3px;text-transform:uppercase;white-space:nowrap}
+.ul.cr{color:#DC2626;background:rgba(220,38,38,0.07)}
+.ul.hi{color:#D97706;background:rgba(217,119,6,0.08)}
+.ul.me{color:#B8962E;background:rgba(184,150,46,0.1)}
+.ul.lo{color:#16A34A;background:rgba(22,163,74,0.08)}
+body.dk .ul.cr{color:#FB7185;background:rgba(251,113,133,0.1)}
+body.dk .ul.hi{color:#FBBF24;background:rgba(251,191,36,0.1)}
+body.dk .ul.me{color:#D4AD3C;background:rgba(212,173,60,0.1)}
+body.dk .ul.lo{color:#4ADE80;background:rgba(74,222,128,0.1)}
+.ud{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.ud.cr{background:#DC2626}.ud.hi{background:#D97706}.ud.me{background:#B8962E}.ud.lo{background:#16A34A}
+
+/* Pills */
+.pls{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px;padding-bottom:4px}
+.pls::-webkit-scrollbar{display:none}
+.pl{border-radius:20px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;border:1px solid rgba(27,43,75,0.08);background:#FFF;color:#8896A7;font-family:inherit}
+body.dk .pl{background:#172036;border-color:rgba(255,255,255,0.04);color:#6B7A94}
+.pl.on{background:#B8962E;color:#FFF;border-color:#B8962E;font-weight:700}
+body.dk .pl.on{background:#D4AD3C;color:#0E1525;border-color:#D4AD3C}
+
+/* AI Box */
+.ai{background:rgba(184,150,46,0.06);border-left:3px solid #B8962E;border-radius:0 12px 12px 0;padding:10px 12px;margin-top:8px}
+body.dk .ai{background:rgba(212,173,60,0.06);border-color:#D4AD3C}
+
+/* Divider */
+.gd{height:1px;background:linear-gradient(90deg,transparent,rgba(184,150,46,0.2),transparent);margin:8px 0}
+
+/* Search Bar */
+.sb2{background:#FFF;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;border:1px solid rgba(27,43,75,0.06);margin-bottom:10px;font-size:13px;color:#8896A7}
+body.dk .sb2{background:#172036;border-color:rgba(255,255,255,0.04);color:#6B7A94}
+
+/* Back Button */
+.bk{background:none;border:none;color:#B8962E;font-size:13px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;padding:0 0 8px;font-family:inherit}
+body.dk .bk{color:#D4AD3C}
+
+/* Section Title */
+.st{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.st .br{width:4px;height:18px;border-radius:2px}
+.st h3{font-size:15px;font-weight:700}
+
+/* Calendar */
+.cal{background:#FFF;border-radius:16px;padding:14px;border:1px solid rgba(27,43,75,0.06);margin-bottom:10px}
+body.dk .cal{background:#172036;border-color:rgba(255,255,255,0.04)}
+.cal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-hd h4{font-size:15px;font-weight:700}
+.cal-nav{display:flex;gap:8px}
+.cal-nav button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(27,43,75,0.08);background:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+body.dk .cal-nav button{border-color:rgba(255,255,255,0.06);color:#8D9BB5}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-grid .dw{font-size:10px;color:#8896A7;font-weight:600;padding:4px 0;text-transform:uppercase}
+body.dk .cal-grid .dw{color:#6B7A94}
+.cal-grid .dy{font-size:13px;padding:8px 2px;border-radius:10px;cursor:pointer;position:relative;font-weight:500}
+.cal-grid .dy:hover{background:rgba(184,150,46,0.08)}
+.cal-grid .dy.today{background:#B8962E;color:#fff;font-weight:700}
+body.dk .cal-grid .dy.today{background:#D4AD3C;color:#0E1525}
+.cal-grid .dy.has-ev::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}
+.cal-grid .dy.ev-r::after{background:#DC2626}
+.cal-grid .dy.ev-b::after{background:#3B82F6}
+.cal-grid .dy.ev-g::after{background:#16A34A}
+.cal-grid .dy.ev-p::after{background:#8B5CF6}
+.cal-grid .dy.ev-o::after{background:#EA580C}
+.cal-grid .dy.empty{visibility:hidden}
+
+/* Progress Bar */
+.pb{height:6px;background:rgba(27,43,75,0.06);border-radius:3px;overflow:hidden;margin:6px 0}
+body.dk .pb{background:rgba(255,255,255,0.06)}
+.pb-f{height:100%;border-radius:3px;transition:width .3s}
+
+/* Menu Grid */
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{background:#FFF;border-radius:16px;padding:18px 14px;border:1px solid rgba(27,43,75,0.06);cursor:pointer;text-align:center}
+body.dk .mi{background:#172036;border-color:rgba(255,255,255,0.04)}
+.mi:active{transform:scale(0.96)}
+.mi .mc{font-size:28px;margin-bottom:6px}
+.mi .mn{font-size:13px;font-weight:700;color:#0F1A2E}
+body.dk .mi .mn{color:#F5F0E8}
+.mi .md{font-size:11px;color:#8896A7;margin-top:2px}
+body.dk .mi .md{color:#6B7A94}
+
+/* Agenda Event */
+.ev{padding:10px 12px;border-radius:10px;margin-bottom:6px;border-left:4px solid;font-size:13px}
+.ev .et{font-weight:700;margin-bottom:2px}
+.ev .em{color:#5F6D7E;font-size:12px}
+body.dk .ev .em{color:#8D9BB5}
+
+/* Section blocks */
+.skb{background:rgba(27,43,75,0.03);border-radius:10px;padding:12px;margin-bottom:6px}
+body.dk .skb{background:rgba(212,173,60,0.03)}
+.tsc{background:rgba(184,150,46,0.06);border-radius:10px;padding:12px;border-left:3px solid #B8962E;margin-bottom:6px}
+body.dk .tsc{background:rgba(212,173,60,0.06);border-color:#D4AD3C}
+
+/* Toggle Switch */
+.sw{position:relative;width:44px;height:24px;background:#ccc;border-radius:12px;cursor:pointer;transition:background .2s}
+.sw.on{background:#B8962E}body.dk .sw.on{background:#D4AD3C}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on::after{transform:translateX(20px)}
+
+/* Legislation Grid */
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.li{background:#FFF;border-radius:14px;padding:14px;border:1px solid rgba(27,43,75,0.06);cursor:pointer;text-align:center}
+body.dk .li{background:#172036;border-color:rgba(255,255,255,0.04)}
+.li:active{transform:scale(0.96)}
+
+/* Jurisprudence Badge */
+.jb{font-size:10px;font-weight:700;color:#B8962E;background:rgba(184,150,46,0.1);padding:3px 8px;border-radius:16px}
+body.dk .jb{color:#D4AD3C;background:rgba(212,173,60,0.1)}
+
+/* Decision text */
+.dtx{background:rgba(27,43,75,0.03);border-radius:12px;padding:14px;font-size:13px;color:#374151;line-height:1.75;white-space:pre-line;margin-top:6px}
+body.dk .dtx{background:rgba(212,173,60,0.03);color:#B8C1CF}
+
+/* Financeiro */
+.fn-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(27,43,75,0.06)}
+body.dk .fn-row{border-color:rgba(255,255,255,0.04)}
+
+/* Sala Reuniao */
+.sr-link{background:rgba(184,150,46,0.06);border:2px dashed #B8962E;border-radius:14px;padding:18px;text-align:center;margin:12px 0}
+body.dk .sr-link{background:rgba(212,173,60,0.06);border-color:#D4AD3C}
+
+/* Timeline */
+.tl-item{display:flex;gap:12px;padding:8px 0}
+.tl-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.tl-line{border-left:2px solid rgba(27,43,75,0.08);margin-left:4px;padding-left:16px;padding-bottom:12px}
+body.dk .tl-line{border-color:rgba(255,255,255,0.06)}
+
+/* Utility */
+.rw{display:flex;justify-content:space-between;align-items:center}
+.rs{display:flex;align-items:center;gap:8px}
+.f1{flex:1}
+.head{color:#0F1A2E}body.dk .head{color:#F5F0E8}
+.body2{color:#374151}body.dk .body2{color:#B8C1CF}
+.muted{color:#8896A7}body.dk .muted{color:#6B7A94}
+.acc{color:#B8962E}body.dk .acc{color:#D4AD3C}
+.sg{color:#16A34A}body.dk .sg{color:#4ADE80}
+.sb3{color:#DC2626}body.dk .sb3{color:#FB7185}
+.sn{color:#8896A7}body.dk .sn{color:#6B7A94}
+.pn{font-size:11px;color:#5F6D7E;font-family:'Courier New',monospace;letter-spacing:0.2px}
+body.dk .pn{color:#8D9BB5}
+.tc{width:22px;height:22px;border-radius:50%;border:2px solid rgba(184,150,46,0.4);flex-shrink:0}
+.tc.dn{background:linear-gradient(135deg,#B8962E,#96790F);border:none;display:flex;align-items:center;justify-content:center}
+.dne{opacity:0.4}.dne .tt{text-decoration:line-through}
+.fp{font-size:11px;padding:4px 12px;border-radius:16px;cursor:pointer;border:1px solid rgba(27,43,75,0.08);background:#FFF;color:#8896A7;font-family:inherit;white-space:nowrap}
+body.dk .fp{background:#172036;border-color:rgba(255,255,255,0.04);color:#6B7A94}
+.fp.on{background:#1B2B4B;color:#FFF;border-color:#1B2B4B;font-weight:700}
+body.dk .fp.on{background:#D4AD3C;color:#0E1525;border-color:#D4AD3C}
+.ri{background:rgba(184,150,46,0.06);border-radius:8px;padding:8px 12px;margin-bottom:5px;border-left:2px solid #B8962E;font-size:12px;font-weight:500;cursor:pointer}
+body.dk .ri{background:rgba(212,173,60,0.06);border-color:#D4AD3C;color:#E4DFD5}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sb"></div>
+<div class="hd">
+<div class="logo"><div class="logo-icon">EB</div><h1 id="hT">Escritório de Bolso</h1></div>
+<div class="hdr"><button class="tgl" id="tg" onclick="toggleDk()">🌙</button></div>
+</div>
+<div class="ct" id="ct"></div>
+<div class="tb" id="tb"></div>
+</div>
+<script>
+var APP="Escritório de Bolso",tab="home",dk=false,sub=null;
+var UL={cr:"Urgente",hi:"Prioritário",me:"Atenção",lo:"Normal"};
+var MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+// ========== DATA ==========
+var P=[
+{id:1,n:"0012345-67.2025.8.09.0001",c:"Maria Silva",t:"Trabalhista",tp:"Reclamação Trabalhista",co:"1ª Vara do Trabalho",tj:"TRT-18",s:"Em andamento",u:"hi",up:2,vl:"R$ 85.000,00",jz:"Dr. Ricardo Fernandes Lima",adv:"Dr. Marcelo Pires"},
+{id:2,n:"0098765-43.2025.8.09.0051",c:"João Oliveira",t:"Cível",tp:"Ação de Indenização",co:"3ª Vara Cível",tj:"TJGO",s:"Aguardando prazo",u:"me",up:1,vl:"R$ 120.000,00",jz:"Dra. Ana Paula Costa",adv:"Dr. Paulo Renato Neves"},
+{id:3,n:"0054321-12.2025.8.09.0175",c:"Empresa ABC Ltda",t:"Empresarial",tp:"Ação de Resolução Contratual",co:"2ª Vara Empresarial",tj:"TJGO",s:"Sentença publicada",u:"cr",up:3,vl:"R$ 350.000,00",jz:"Dr. Carlos Eduardo Braga",adv:"Dr. Luiz Fernando Pires"},
+{id:4,n:"0011223-44.2025.8.09.0001",c:"Carlos Mendes",t:"Família",tp:"Ação de Divórcio",co:"1ª Vara de Família",tj:"TJGO",s:"Audiência agendada",u:"lo",up:0,vl:"R$ 50.000,00",jz:"Dra. Márcia Ribeiro",adv:"Dr. Renato Pires"},
+{id:5,n:"0077889-11.2025.8.09.0001",c:"Ana Beatriz Costa",t:"Consumidor",tp:"Ação de Obrigação de Fazer",co:"4ª Vara Cível",tj:"TJGO",s:"Em andamento",u:"me",up:1,vl:"R$ 30.000,00",jz:"Dr. Felipe Augusto",adv:"Dr. Murilo Pires"}
+];
+
+var pFmt=function(p){return p.c+" — "+p.n+" — "+p.tj+" — "+p.tp};
+
+var N=[
+{id:1,pid:3,ic:"⚡",ti:"Sentença Publicada",ms:"Sentença desfavorável publicada. Prazo para apelação inicia amanhã — 15 dias úteis.",sg:"Interpor Apelação (Art. 1.009, CPC). Foco: cerceamento de defesa e erro na valoração da prova.",tm:"12 min"},
+{id:2,pid:1,ic:"📄",ti:"Contestação Juntada",ms:"Parte contrária apresentou contestação com 45 páginas e novos documentos.",sg:"Apresentar Réplica (Art. 351, CPC). Atenção: impugnação ao valor da causa.",tm:"1h"},
+{id:3,pid:2,ic:"⏰",ti:"Prazo Encerrando",ms:"Prazo para manifestação encerra em 2 dias úteis (05/03/2026).",sg:"Juntar documentos complementares. Modelo disponível nas notas do processo.",tm:"3h"},
+{id:4,pid:5,ic:"📋",ti:"Despacho Publicado",ms:"Juiz determinou emenda à inicial no prazo de 15 dias.",sg:"Emendar petição inicial com documentos faltantes (Art. 321, CPC).",tm:"5h"}
+];
+
+var T=[
+{id:1,ti:"Elaborar Apelação",pid:3,dl:"14/03/2026",pr:"cr",d:false},
+{id:2,ti:"Réplica à Contestação",pid:1,dl:"10/03/2026",pr:"hi",d:false},
+{id:3,ti:"Manifestação nos autos",pid:2,dl:"05/03/2026",pr:"me",d:false},
+{id:4,ti:"Preparar docs audiência",pid:4,dl:"20/03/2026",pr:"lo",d:false},
+{id:5,ti:"Emendar petição inicial",pid:5,dl:"15/03/2026",pr:"hi",d:false},
+{id:6,ti:"Protocolar substabelecimento",pid:1,dl:"28/02/2026",pr:"me",d:true}
+];
+
+var PRZ=[
+{id:1,nm:"Apelação",pid:3,tipo:"Apelação",ini:"28/02/2026",fat:"21/03/2026",dias:15,rest:15,prog:0,st:"inicio"},
+{id:2,nm:"Réplica à Contestação",pid:1,tipo:"Réplica",ini:"25/02/2026",fat:"18/03/2026",dias:15,rest:11,prog:27,st:"andamento"},
+{id:3,nm:"Manifestação",pid:2,tipo:"Manifestação",ini:"20/02/2026",fat:"05/03/2026",dias:10,rest:2,prog:80,st:"urgente"},
+{id:4,nm:"Emenda à Inicial",pid:5,tipo:"Manifestação",ini:"27/02/2026",fat:"20/03/2026",dias:15,rest:14,prog:7,st:"inicio"},
+{id:5,nm:"Contrarrazões",pid:4,tipo:"Contrarrazões",ini:"15/02/2026",fat:"07/03/2026",dias:15,rest:4,prog:73,st:"atencao"}
+];
+
+var AG=[
+{id:1,dt:"2026-03-02",hr:"09:00",fim:"10:00",ti:"Audiência de Conciliação",tp:"aud",cor:"#3B82F6",loc:"1ª Vara de Família — Goiânia",pid:4,cli:"Carlos Mendes"},
+{id:2,dt:"2026-03-03",hr:"14:00",fim:"15:30",ti:"Atendimento — Cliente Novo",tp:"cli",cor:"#EA580C",loc:"Escritório",pid:null,cli:"Roberto Almeida"},
+{id:3,dt:"2026-03-04",hr:"10:00",fim:"11:00",ti:"Despacho com Juiz",tp:"tri",cor:"#8B5CF6",loc:"2ª Vara Empresarial — TJGO",pid:3,cli:"Empresa ABC Ltda"},
+{id:4,dt:"2026-03-05",hr:"08:30",fim:"09:00",ti:"Protocolar petição",tp:"car",cor:"#92400E",loc:"Cartório — TJGO",pid:2,cli:"João Oliveira"},
+{id:5,dt:"2026-03-05",hr:"15:00",fim:"16:00",ti:"Consulta Médica",tp:"pes",cor:"#16A34A",loc:"Dr. Gustavo — Clínica Saúde",pid:null,cli:null},
+{id:6,dt:"2026-03-07",hr:"09:30",fim:"11:00",ti:"Sustentação Oral",tp:"tri",cor:"#8B5CF6",loc:"1ª Câmara Cível — TJGO",pid:3,cli:"Empresa ABC Ltda"},
+{id:7,dt:"2026-03-10",hr:"14:00",fim:"15:00",ti:"Reunião com Adv. Contrário",tp:"cli",cor:"#EA580C",loc:"Online — Sala de Reunião",pid:1,cli:"Maria Silva"},
+{id:8,dt:"2026-03-12",hr:"10:00",fim:"10:30",ti:"Buscar filho na escola",tp:"pes",cor:"#16A34A",loc:"Colégio Marista",pid:null,cli:null}
+];
+
+var CL=[
+{id:1,nm:"Maria Silva",cpf:"123.456.789-00",tel:"(62) 99111-2222",email:"maria@email.com",pids:[1],ult:"26/02/2026",at:true},
+{id:2,nm:"João Oliveira",cpf:"987.654.321-00",tel:"(62) 99333-4444",email:"joao@email.com",pids:[2],ult:"20/02/2026",at:true},
+{id:3,nm:"Empresa ABC Ltda",cpf:"12.345.678/0001-99",tel:"(62) 3333-5555",email:"contato@abc.com",pids:[3],ult:"27/02/2026",at:true},
+{id:4,nm:"Carlos Mendes",cpf:"456.789.123-00",tel:"(62) 99555-6666",email:"carlos@email.com",pids:[4],ult:"15/02/2026",at:true},
+{id:5,nm:"Ana Beatriz Costa",cpf:"321.654.987-00",tel:"(62) 99777-8888",email:"anab@email.com",pids:[5],ult:"24/02/2026",at:true}
+];
+
+var FIN={receber:285000,recebido:42000,custas:3850,
+proc:[
+{pid:3,tipo:"Êxito (30%)",total:"R$ 105.000,00",pago:"R$ 0",pend:"R$ 105.000,00",st:"pend"},
+{pid:1,tipo:"Parcelado 10x",total:"R$ 8.500,00",pago:"R$ 3.400,00",pend:"R$ 5.100,00",st:"ok"},
+{pid:2,tipo:"Fixo",total:"R$ 12.000,00",pago:"R$ 6.000,00",pend:"R$ 6.000,00",st:"ok"},
+{pid:4,tipo:"Fixo",total:"R$ 5.000,00",pago:"R$ 5.000,00",pend:"R$ 0",st:"pago"},
+{pid:5,tipo:"Parcelado 5x",total:"R$ 3.000,00",pago:"R$ 600,00",pend:"R$ 2.400,00",st:"atraso"}
+]};
+
+var dec={tp:"Sentença",dt:"27/02/2026",jz:"Dr. Carlos Eduardo Braga",tx:"VISTOS.\n\nTrata-se de Ação de Resolução Contratual c/c Indenização por Danos Materiais e Morais, movida por EMPRESA ABC LTDA em face de XYZ COMÉRCIO S.A.\n\nA parte autora alega descumprimento contratual pela ré, consistente na não entrega dos produtos no prazo, gerando prejuízos e danos à imagem.\n\nA ré arguiu preliminar de incompetência territorial e, no mérito, sustentou caso fortuito.\n\nÉ O RELATÓRIO. DECIDO.\n\nRejeito a preliminar de incompetência — foro de eleição válido (Art. 63, CPC).\n\nNo mérito, JULGO IMPROCEDENTES os pedidos. A prova demonstra que a ré comunicou tempestivamente os atrasos.\n\nCondeno a autora em custas e honorários de 10% sobre o valor da causa."};
+
+var AN={pr:[{t:"Incompetência Territorial",s:"Rejeitada",cl:"sg",d:"Juiz reconheceu validade do foro de eleição (Art. 63, CPC). Ponto favorável."},{t:"Ilegitimidade Passiva",s:"Não arguida",cl:"sn",d:"Oportunidade: verificar se há ilegitimidade da ré."},{t:"Inépcia da Inicial",s:"Não arguida",cl:"sn",d:"Sem impacto recursal."}],pj:[{t:"Prescrição",s:"Não identificada",cl:"sn",d:"Prazo prescricional de 10 anos (Art. 205, CC) vigente."},{t:"Decadência",s:"Não aplicável",cl:"sn",d:"Relação contratual — não se aplica decadência."}],mt:[{t:"Descumprimento Contratual",s:"Desfavorável",cl:"sb3",d:"PONTO FRACO: juiz não analisou responsabilidade contratual objetiva (Art. 389, CC). Atacar em recurso."},{t:"Caso Fortuito",s:"Acolhida",cl:"sb3",d:"CONTESTÁVEL: problemas logísticos não são caso fortuito (Art. 393, CC). Há jurisprudência no STJ."},{t:"Nexo Causal",s:"Desfavorável",cl:"sb3",d:"Juiz entendeu ausência de nexo. Recurso: demonstrar documentalmente."}],tu:[{t:"Danos Materiais",s:"Indeferido",cl:"sb3",d:"Negado por falta de nexo. Recurso: comprovar prejuízos."},{t:"Danos Morais (PJ)",s:"Indeferido",cl:"sb3",d:"Tese forte: Súmula 227/STJ — PJ pode sofrer dano moral."}],ts:[{f:"Responsabilidade contratual objetiva",a:"Art. 389 e 475 do CC",d:"Inadimplemento gera resolução independente de culpa.",fo:"Forte"},{f:"Caso fortuito não configurado",a:"Art. 393 do CC",d:"Problemas logísticos são riscos da atividade empresarial.",fo:"Forte"},{f:"Dano moral da pessoa jurídica",a:"Súmula 227/STJ",d:"Abalamento da honra objetiva demonstrado.",fo:"Moderada"},{f:"Ônus da prova invertido",a:"Art. 373, II do CPC",d:"Cabia à ré provar o caso fortuito alegado.",fo:"Complementar"}],pd:[{t:"Reforma integral da sentença",tp:"principal"},{t:"Reconhecimento do inadimplemento contratual da ré",tp:"principal"},{t:"Condenação em danos materiais (R$ 120.000,00)",tp:"principal"},{t:"Condenação em danos morais (R$ 50.000,00)",tp:"principal"},{t:"Subsidiariamente: redução dos honorários fixados",tp:"subsidiario"},{t:"Honorários advocatícios sucumbenciais",tp:"acessorio"},{t:"Inversão das custas processuais",tp:"acessorio"},{t:"Prequestionamento dos dispositivos legais",tp:"processual"}]};
+
+var JR=[
+{id:1,tr:"STJ",tu:"3ª Turma",nm:"REsp 1.927.456/SP",rl:"Min. Nancy Andrighi",dt:"15/08/2025",tm:"Caso fortuito em contratos empresariais",em:"Problemas logísticos previsíveis não configuram caso fortuito para exclusão da responsabilidade contratual."},
+{id:2,tr:"STJ",tu:"4ª Turma",nm:"REsp 1.845.321/RJ",rl:"Min. Marco Buzzi",dt:"22/06/2025",tm:"Dano moral pessoa jurídica",em:"Nos termos da Súmula 227/STJ, a pessoa jurídica pode sofrer dano moral por abalamento à honra objetiva."},
+{id:3,tr:"TJGO",tu:"1ª Câmara Cível",nm:"AC 5012345-89.2024",rl:"Des. Carlos A. França",dt:"10/01/2026",tm:"Resolução contratual por inadimplemento",em:"Descumprimento injustificado autoriza resolução com perdas e danos (Art. 475, CC)."},
+{id:4,tr:"TRF-1",tu:"5ª Turma",nm:"AC 0001234-56.2025",rl:"Des. Fed. Marina Santos",dt:"05/02/2026",tm:"Responsabilidade contratual objetiva",em:"A responsabilidade contratual é objetiva, bastando a demonstração do inadimplemento e do dano."}
+];
+
+var LG=[
+{id:"cc",nm:"Código Civil",le:"Lei 10.406/2002",ar:2046,ic:"📘"},
+{id:"cpc",nm:"Cód. Proc. Civil",le:"Lei 13.105/2015",ar:1072,ic:"📗"},
+{id:"cp",nm:"Código Penal",le:"DL 2.848/1940",ar:361,ic:"📕"},
+{id:"cpp",nm:"Cód. Proc. Penal",le:"DL 3.689/1941",ar:811,ic:"📙"},
+{id:"clt",nm:"CLT",le:"DL 5.452/1943",ar:922,ic:"📒"},
+{id:"cdc",nm:"Cód. Consumidor",le:"Lei 8.078/1990",ar:119,ic:"📓"},
+{id:"cf",nm:"Constituição",le:"CF/1988",ar:250,ic:"🏛️"},
+{id:"eca",nm:"Est. Criança",le:"Lei 8.069/1990",ar:267,ic:"📔"}
+];
+
+function gP(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i];return P[0]}
+function toggleDk(){dk=!dk;document.body.classList.toggle("dk",dk);document.getElementById("tg").textContent=dk?"☀️":"🌙"}
+
+function go(t){tab=t;sub=null;document.getElementById("hT").textContent={home:APP,processes:"Processos",prazos:"Prazos",agenda:"Agenda",menu:"Menu"}[t]||APP;rTB();rS();document.getElementById("ct").scrollTop=0}
+
+function rTB(){
+var ts=[
+{id:"home",l:"Início",d:"M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"},
+{id:"processes",l:"Processos",d:"M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"},
+{id:"prazos",l:"Prazos",d:"M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",bd:PRZ.filter(function(p){return p.rest<=2}).length},
+{id:"agenda",l:"Agenda",d:"M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"},
+{id:"menu",l:"Menu",d:"M4 6h16M4 12h16M4 18h16"}
+];
+var h="";for(var i=0;i<ts.length;i++){var t=ts[i];h+='<button class="ti'+(tab===t.id?' on':'')+'" onclick="go(\''+t.id+'\')"><svg viewBox="0 0 24 24"><path d="'+t.d+'"/></svg><span>'+t.l+'</span>'+(t.bd?'<span class="bd">'+t.bd+'</span>':'')+'</button>'}
+document.getElementById("tb").innerHTML=h}
+
+function rS(){var ct=document.getElementById("ct");switch(tab){case"home":ct.innerHTML=rHome();break;case"processes":ct.innerHTML=sub?sub:rProc();break;case"prazos":ct.innerHTML=rPrazos();break;case"agenda":ct.innerHTML=rAgenda();break;case"menu":ct.innerHTML=sub?sub:rMenu();break}}
+
+// ========== HOME ==========
+function rHome(){
+var uc=0,pt=0;for(var i=0;i<P.length;i++)if(P[i].u==="cr")uc++;for(var i=0;i<T.length;i++)if(!T[i].d)pt++;
+var pu=PRZ.filter(function(p){return p.rest<=2}).length;
+var h='<div class="pd">';
+h+='<div class="wc"><div class="glow"></div><p style="color:rgba(255,255,255,0.5);font-size:13px">Bom dia,</p><h2 style="color:#D4AD3C;font-size:20px;font-weight:700;margin:2px 0 4px">Dr. Marcelo Pires</h2><p style="color:rgba(255,255,255,0.35);font-size:11px;margin-bottom:14px">Escritório de Bolso • Sua advocacia na palma da mão</p><div class="sr"><div class="sc nr"><p style="font-size:10px;color:#8896A7;text-transform:uppercase;letter-spacing:0.3px">Processos</p><p style="font-size:24px;font-weight:700;color:#B8962E;margin-top:2px">'+P.length+'</p></div><div class="sc nr"><p style="font-size:10px;color:#8896A7;text-transform:uppercase;letter-spacing:0.3px">Tarefas</p><p style="font-size:24px;font-weight:700;color:#B8962E;margin-top:2px">'+pt+'</p></div><div class="sc dg"><p style="font-size:10px;color:#D4AD3C;text-transform:uppercase;letter-spacing:0.3px;font-weight:700">⚠️ Urgentes</p><p style="font-size:24px;font-weight:700;color:#D4AD3C;margin-top:2px">'+pu+'</p></div></div></div>';
+
+// Alertas urgentes
+h+='<div class="st"><span class="br" style="background:#DC2626"></span><h3 class="head">Ação Imediata</h3></div>';
+for(var i=0;i<2;i++){var n=N[i];var p=gP(n.pid);
+h+='<div class="cd" style="cursor:pointer" onclick="goProc('+p.id+')"><div class="rw" style="margin-bottom:6px"><div class="rs"><span style="font-size:16px">'+n.ic+'</span><span style="font-size:14px;font-weight:700" class="head">'+n.ti+'</span></div><span style="font-size:11px" class="muted">'+n.tm+'</span></div><p style="font-size:12px;font-weight:600;margin-bottom:6px" class="acc">'+p.c+' — '+p.n+' — '+p.tj+' — '+p.tp+'</p><p style="font-size:13px;line-height:1.6" class="body2">'+n.ms+'</p><div class="ai"><p style="font-size:10px;color:#B8962E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px">Sugestão IA</p><p style="font-size:12px;line-height:1.6" class="body2">'+n.sg+'</p></div></div>'}
+
+// Próximos prazos
+h+='<div class="rw" style="margin:12px 0"><div class="rs"><span class="br" style="width:4px;height:18px;border-radius:2px;background:#B8962E;display:inline-block"></span><h3 style="font-size:15px;font-weight:700" class="head">Próximos Prazos</h3></div><button class="bk" style="padding:0" onclick="go(\'prazos\')">Ver todos →</button></div>';
+var sp=PRZ.slice().sort(function(a,b){return a.rest-b.rest});
+for(var i=0;i<3;i++){var pr=sp[i];var p=gP(pr.pid);var cor=pr.rest<=2?"#DC2626":pr.rest<=5?"#D97706":"#B8962E";
+h+='<div class="cd" style="padding:12px 14px"><div class="rw" style="margin-bottom:4px"><span style="font-size:13px;font-weight:600" class="head">'+pr.nm+'</span><span style="font-size:11px;font-weight:700;color:'+cor+'">'+pr.rest+' dias úteis</span></div><p style="font-size:11px;margin-bottom:6px" class="muted">'+p.c+' — '+p.tj+' — '+p.tp+'</p><div class="pb"><div class="pb-f" style="width:'+pr.prog+'%;background:'+cor+'"></div></div><div class="rw"><span class="pn">Fatal: '+pr.fat+'</span></div></div>'}
+
+// Agenda de hoje
+h+='<div class="rw" style="margin:12px 0"><div class="rs"><span class="br" style="width:4px;height:18px;border-radius:2px;background:#3B82F6;display:inline-block"></span><h3 style="font-size:15px;font-weight:700" class="head">Agenda de Hoje</h3></div><button class="bk" style="padding:0" onclick="go(\'agenda\')">Ver agenda →</button></div>';
+h+='<div class="ev" style="background:rgba(59,130,246,0.06);border-color:#3B82F6"><p class="et" style="color:#3B82F6">🏛️ Audiência de Conciliação — 09:00</p><p class="em">Carlos Mendes — 1ª Vara de Família — TJGO</p></div>';
+h+='<div class="ev" style="background:rgba(22,163,74,0.06);border-color:#16A34A"><p class="et" style="color:#16A34A">🏥 Consulta Médica — 15:00</p><p class="em">Dr. Gustavo — Clínica Saúde</p></div>';
+
+h+='</div>';return h}
+
+// ========== PROCESSOS ==========
+function rProc(){
+var h='<div class="pd"><div class="sb2">🔍 Buscar processo, cliente...</div>';
+for(var i=0;i<P.length;i++){var p=P[i];
+h+='<div class="cd" style="cursor:pointer" onclick="goProc('+p.id+')"><div class="rw" style="margin-bottom:8px;align-items:flex-start"><div><p style="font-size:15px;font-weight:700" class="head">'+p.c+'</p><p style="font-size:12px;font-weight:600;margin-top:2px" class="acc">'+p.tp+'</p></div><span class="ul '+p.u+'">'+UL[p.u]+'</span></div><div class="gd"></div><p class="pn" style="margin:6px 0 3px">'+p.n+'</p><p style="font-size:12px" class="muted">'+p.co+' — '+p.tj+'</p><div class="rw" style="margin-top:8px"><span style="font-size:12px;font-weight:500" class="body2">'+p.s+'</span><span style="font-size:11px" class="muted">Adv: '+p.adv+'</span></div></div>'}
+h+='<button class="bt">+ Novo Processo</button></div>';return h}
+
+function goProc(id){var p=gP(id);document.getElementById("hT").textContent=p.c;sub=rPD(p);rS();document.getElementById("ct").scrollTop=0}
+
+var pdTab="resumo";
+function rPD(p){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'processes\')">← Voltar</button>';
+h+='<div class="cd"><div class="rw" style="align-items:flex-start"><div><p style="font-size:16px;font-weight:700" class="head">'+p.c+'</p><p style="font-size:12px;font-weight:600;margin-top:3px" class="acc">'+p.tp+'</p></div><span class="ul '+p.u+'">'+UL[p.u]+'</span></div><div class="gd"></div><p class="pn">'+p.n+'</p><p style="font-size:12px" class="muted">'+p.co+' — '+p.tj+' | Juiz: '+p.jz+'</p><p style="font-size:12px;margin-top:4px" class="muted">Valor: '+p.vl+' | Adv: '+p.adv+'</p></div>';
+h+='<div class="pls" id="pdPls">';
+var tabs=[{id:"resumo",l:"📊 Resumo"},{id:"andamentos",l:"📜 Andamentos"},{id:"prazos",l:"⏱️ Prazos"},{id:"analise",l:"🤖 Análise IA"},{id:"docs",l:"📁 Docs"},{id:"jurisp",l:"📚 Jurisp."},{id:"financeiro",l:"💰 Financeiro"},{id:"notas",l:"📝 Notas"}];
+for(var i=0;i<tabs.length;i++){h+='<span class="pl'+(pdTab===tabs[i].id?' on':'')+'" onclick="setPdTab(\''+tabs[i].id+'\','+p.id+')">'+tabs[i].l+'</span>'}
+h+='</div><div id="pdC">'+rPdTab(p)+'</div></div>';return h}
+
+function setPdTab(t,pid){pdTab=t;var p=gP(pid);document.getElementById("pdC").innerHTML=rPdTab(p);var ps=document.querySelectorAll("#pdPls .pl");for(var i=0;i<ps.length;i++)ps[i].classList.remove("on");ps[["resumo","andamentos","prazos","analise","docs","jurisp","financeiro","notas"].indexOf(t)].classList.add("on")}
+
+function rPdTab(p){
+switch(pdTab){
+case"resumo":return rPdResumo(p);
+case"andamentos":return rPdAnd(p);
+case"prazos":return rPdPrz(p);
+case"analise":return rPdAna(p);
+case"docs":return rPdDocs(p);
+case"jurisp":return rPdJur(p);
+case"financeiro":return rPdFin(p);
+case"notas":return rPdNotas(p);
+default:return""}
+}
+
+function rPdResumo(p){
+var prz=PRZ.filter(function(x){return x.pid===p.id});
+var h='<div class="cd"><p style="font-size:13px;font-weight:700;margin-bottom:8px" class="head">Status Atual</p><p style="font-size:14px;font-weight:600" class="acc">'+p.s+'</p>';
+if(prz.length){h+='<div class="gd"></div><p style="font-size:13px;font-weight:700;margin:6px 0" class="head">Próximo Prazo</p>';var pr=prz[0];var cor=pr.rest<=2?"#DC2626":pr.rest<=5?"#D97706":"#B8962E";h+='<p style="font-size:13px" class="body2">'+pr.nm+' — <strong style="color:'+cor+'">'+pr.rest+' dias úteis</strong> (Fatal: '+pr.fat+')</p><div class="pb"><div class="pb-f" style="width:'+pr.prog+'%;background:'+cor+'"></div></div>'}
+h+='<div class="gd"></div><p style="font-size:13px;font-weight:700;margin:6px 0" class="head">Última Movimentação</p><p style="font-size:13px" class="body2">Sentença publicada — 27/02/2026</p>';
+h+='</div>';return h}
+
+function rPdAnd(p){
+var evs=[{dt:"27/02/2026",ti:"Sentença Publicada",ds:"Julgamento improcedente dos pedidos autorais.",cor:"#DC2626"},{dt:"20/02/2026",ti:"Conclusos para Julgamento",ds:"Autos conclusos ao juiz.",cor:"#D97706"},{dt:"15/02/2026",ti:"Juntada de Alegações Finais",ds:"Réu juntou alegações finais.",cor:"#B8962E"},{dt:"10/02/2026",ti:"Audiência de Instrução",ds:"Ouvidas 3 testemunhas da autora e 2 da ré.",cor:"#3B82F6"},{dt:"20/01/2026",ti:"Saneamento do Processo",ds:"Fixados pontos controvertidos.",cor:"#8896A7"}];
+var h='<p style="font-size:12px;margin-bottom:10px" class="muted">Movimentações do processo:</p>';
+for(var i=0;i<evs.length;i++){var e=evs[i];
+h+='<div style="display:flex;gap:12px;margin-bottom:4px"><div style="display:flex;flex-direction:column;align-items:center"><div style="width:10px;height:10px;border-radius:50%;background:'+e.cor+';margin-top:4px;flex-shrink:0"></div>'+(i<evs.length-1?'<div style="flex:1;width:2px;background:rgba(27,43,75,0.08);margin:4px 0"></div>':'')+'</div><div style="padding-bottom:12px"><p style="font-size:11px;font-weight:600" class="muted">'+e.dt+'</p><p style="font-size:13px;font-weight:700;margin:2px 0" class="head">'+e.ti+'</p><p style="font-size:12px" class="body2">'+e.ds+'</p></div></div>'}
+return h}
+
+function rPdPrz(p){
+var prz=PRZ.filter(function(x){return x.pid===p.id});
+if(!prz.length)return'<p style="font-size:13px" class="muted">Nenhum prazo cadastrado.</p>';
+var h='';for(var i=0;i<prz.length;i++){var pr=prz[i];var cor=pr.rest<=2?"#DC2626":pr.rest<=5?"#D97706":"#B8962E";
+h+='<div class="cd" style="padding:12px 14px"><div class="rw"><span style="font-size:13px;font-weight:700" class="head">'+pr.nm+'</span><span style="font-size:11px;font-weight:700;color:'+cor+'">'+pr.rest+' dias úteis</span></div><p style="font-size:12px;margin:4px 0" class="muted">Tipo: '+pr.tipo+' | Início: '+pr.ini+'</p><div class="pb"><div class="pb-f" style="width:'+pr.prog+'%;background:'+cor+'"></div></div><div class="rw"><span class="pn">Fatal: '+pr.fat+'</span><button class="bsm bt" style="margin:0;padding:6px 12px;font-size:11px">✅ Cumprido</button></div></div>'}
+h+='<button class="bt">+ Novo Prazo</button>';return h}
+
+function rPdAna(p){
+if(p.id!==3)return'<div class="cd" style="text-align:center;padding:30px"><p style="font-size:28px;margin-bottom:8px">🤖</p><p style="font-size:14px;font-weight:700" class="head">Nenhuma análise disponível</p><p style="font-size:12px;margin:6px 0" class="muted">Análises são geradas automaticamente quando há decisão/sentença.</p><button class="bt" style="max-width:200px;margin:10px auto 0">Gerar Análise Manual</button></div>';
+
+var h='<div class="cd" style="border-color:rgba(184,150,46,0.18)"><p style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase" class="acc">🤖 Análise Jurídica Inteligente</p><p style="font-size:12px;margin-top:3px" class="body2">Gerada em 27/02/2026 — Sentença</p></div>';
+
+function sec(title,icon,items){var s='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="head">'+icon+' '+title+'</p>';for(var i=0;i<items.length;i++){var it=items[i];s+='<div class="skb"><div class="rw" style="margin-bottom:6px"><span style="font-size:13px;font-weight:600" class="head">'+it.t+'</span><span style="font-size:10px;font-weight:700" class="'+it.cl+'">'+it.s+'</span></div><p style="font-size:12px;line-height:1.6" class="body2">'+it.d+'</p></div>'}s+='</div>';return s}
+
+h+=sec("Preliminares","⚖️",AN.pr);
+h+=sec("Prejudiciais","⏳",AN.pj);
+h+=sec("Mérito","🎯",AN.mt);
+h+=sec("Tutelas","🛡️",AN.tu);
+
+h+='<div class="cd" style="border-color:rgba(184,150,46,0.18)"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="acc">📚 Teses para Recurso</p>';
+for(var i=0;i<AN.ts.length;i++){var t=AN.ts[i];var fcor=t.fo==="Forte"?"#16A34A":t.fo==="Moderada"?"#D97706":"#8896A7";
+h+='<div class="tsc"><div class="rw"><p style="font-size:13px;font-weight:700" class="head">'+t.f+'</p><span style="font-size:10px;font-weight:700;color:'+fcor+'">'+t.fo+'</span></div><p style="font-size:11px;font-weight:600;margin:3px 0 5px;font-family:monospace" class="acc">'+t.a+'</p><p style="font-size:12px;line-height:1.5" class="body2">'+t.d+'</p></div>'}h+='</div>';
+
+h+='<div class="cd" style="border-color:rgba(184,150,46,0.18)"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="acc">✅ Pedidos Indispensáveis</p>';
+var tps={principal:"🔵",subsidiario:"🟡",acessorio:"🟢",processual:"⚪"};
+var tpn={principal:"Principal",subsidiario:"Subsidiário",acessorio:"Acessório",processual:"Processual"};
+for(var i=0;i<AN.pd.length;i++){var pd=AN.pd[i];h+='<div class="skb" style="display:flex;gap:8px;align-items:flex-start"><span>'+tps[pd.tp]+'</span><div><p style="font-size:12px;font-weight:600" class="head">'+pd.t+'</p><p style="font-size:10px;margin-top:2px" class="muted">'+tpn[pd.tp]+'</p></div></div>'}
+h+='</div>';
+
+h+='<div class="brow"><button class="bt">📋 Copiar Estrutura</button><button class="bt bo">🔄 Regenerar</button></div>';
+return h}
+
+function rPdDocs(p){
+var docs=[{nm:"Petição Inicial.pdf",tp:"📝",cat:"Petição",dt:"15/01/2026"},{nm:"Procuração.pdf",tp:"📎",cat:"Cliente",dt:"10/01/2026"},{nm:"Contrato Social.pdf",tp:"📎",cat:"Cliente",dt:"10/01/2026"},{nm:"Contestação — Ré.pdf",tp:"📄",cat:"Parte Contrária",dt:"20/02/2026"},{nm:"Sentença.pdf",tp:"📄",cat:"Decisão",dt:"27/02/2026"}];
+var h='';for(var i=0;i<docs.length;i++){var d=docs[i];
+h+='<div class="cd" style="padding:12px 14px"><div class="rs"><span style="font-size:20px">'+d.tp+'</span><div class="f1"><p style="font-size:13px;font-weight:600" class="head">'+d.nm+'</p><p style="font-size:11px" class="muted">'+d.cat+' • '+d.dt+'</p></div><span style="font-size:11px" class="acc">Abrir</span></div></div>'}
+h+='<button class="bt">📤 Upload Documento</button><button class="bt bo" style="margin-top:6px">📷 Foto Rápida</button>';return h}
+
+function rPdJur(p){
+if(p.id!==3)return'<p style="font-size:13px;text-align:center;padding:20px" class="muted">Nenhuma jurisprudência vinculada.<br><button class="bt" style="max-width:200px;margin:10px auto 0">📚 Buscar Jurisprudências</button></p>';
+var h='';for(var i=0;i<3;i++){var j=JR[i];
+h+='<div class="cd"><div class="rw" style="margin-bottom:6px"><span class="jb">'+j.tr+' — '+j.tu+'</span><span style="font-size:11px" class="muted">'+j.dt+'</span></div><p style="font-size:13px;font-weight:700" class="head">'+j.nm+'</p><p style="font-size:11px;margin:3px 0" class="muted">Rel. '+j.rl+'</p><p style="font-size:12px;font-weight:600;margin-bottom:8px" class="acc">'+j.tm+'</p><div class="gd"></div><p style="font-size:12px;line-height:1.6;margin-top:6px" class="body2">'+j.em+'</p><div class="brow"><button class="bt">📄 Voto Íntegra</button><button class="bt bo">📌 Salvar</button></div></div>'}
+return h}
+
+function rPdFin(p){
+var f=FIN.proc.filter(function(x){return x.pid===p.id})[0];
+if(!f)return'<p class="muted" style="text-align:center;padding:20px">Nenhum registro financeiro.</p>';
+var scor=f.st==="atraso"?"#DC2626":f.st==="pago"?"#16A34A":"#B8962E";
+var h='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="head">💰 Honorários</p><div class="fn-row"><span style="font-size:13px" class="body2">Tipo</span><span style="font-size:13px;font-weight:600" class="head">'+f.tipo+'</span></div><div class="fn-row"><span style="font-size:13px" class="body2">Total</span><span style="font-size:13px;font-weight:600" class="head">'+f.total+'</span></div><div class="fn-row"><span style="font-size:13px" class="body2">Recebido</span><span style="font-size:13px;font-weight:600;color:#16A34A">'+f.pago+'</span></div><div class="fn-row" style="border:none"><span style="font-size:13px" class="body2">Pendente</span><span style="font-size:13px;font-weight:700;color:'+scor+'">'+f.pend+'</span></div></div>';
+return h}
+
+function rPdNotas(p){return '<div class="cd" style="padding:16px"><p style="font-size:14px;font-weight:700;margin-bottom:8px" class="head">📝 Anotações</p><div style="background:rgba(27,43,75,0.03);border-radius:10px;padding:12px;min-height:100px;font-size:13px;color:#8896A7" contenteditable="true">Toque aqui para adicionar notas sobre este processo...</div><button class="bt" style="margin-top:10px">💾 Salvar Nota</button></div>'}
+
+// ========== PRAZOS ==========
+function rPrazos(){
+var h='<div class="pd">';
+// Calendar mini
+h+=rCal(2026,2);
+// Filters
+h+='<div class="pls"><span class="pl on">Todos</span><span class="pl">Vencendo Hoje</span><span class="pl">Esta Semana</span><span class="pl">Vencidos</span></div>';
+// List
+var sp=PRZ.slice().sort(function(a,b){return a.rest-b.rest});
+for(var i=0;i<sp.length;i++){var pr=sp[i];var p=gP(pr.pid);var cor=pr.rest<=2?"#DC2626":pr.rest<=5?"#D97706":"#16A34A";var albl=pr.rest<=2?"URGENTE":pr.rest<=5?"ATENÇÃO":"NO PRAZO";
+h+='<div class="cd" style="cursor:pointer" onclick="goProc('+p.id+')"><div class="rw" style="margin-bottom:6px"><span style="font-size:14px;font-weight:700" class="head">'+pr.nm+'</span><span style="font-size:11px;font-weight:700;color:'+cor+'">'+pr.rest+' dias úteis</span></div><p style="font-size:11px;font-weight:600;margin-bottom:4px" class="acc">'+p.c+' — '+p.n+' — '+p.tj+' — '+p.tp+'</p><div class="pb"><div class="pb-f" style="width:'+pr.prog+'%;background:'+cor+'"></div></div><div class="rw"><span class="pn">Início: '+pr.ini+' | Fatal: '+pr.fat+'</span><span style="font-size:9px;font-weight:700;color:'+cor+';text-transform:uppercase">'+albl+'</span></div></div>'}
+h+='<button class="bt">+ Novo Prazo</button></div>';return h}
+
+function rCal(y,m){
+var h='<div class="cal"><div class="cal-hd"><div class="cal-nav"><button>‹</button></div><h4 class="head">'+MESES[m]+' '+y+'</h4><div class="cal-nav"><button>›</button></div></div><div class="cal-grid">';
+var dws=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+for(var i=0;i<7;i++)h+='<div class="dw">'+dws[i]+'</div>';
+var fd=new Date(y,m,1).getDay();
+var dm=new Date(y,m+1,0).getDate();
+for(var i=0;i<fd;i++)h+='<div class="dy empty"></div>';
+for(var d=1;d<=dm;d++){var cls="dy";
+if(d===28&&m===1)cls+=" today";
+// Mark days with events
+if(d===2||d===7||d===14)cls+=" has-ev ev-r";
+else if(d===3||d===10)cls+=" has-ev ev-o";
+else if(d===4||d===5)cls+=" has-ev ev-b";
+else if(d===12)cls+=" has-ev ev-g";
+h+='<div class="'+cls+'">'+d+'</div>'}
+h+='</div></div>';return h}
+
+// ========== AGENDA ==========
+function rAgenda(){
+var h='<div class="pd">';
+h+=rCal(2026,2);
+h+='<div class="pls"><span class="pl on">Todos</span><span class="pl" style="color:#3B82F6;border-color:#3B82F6">🏛️ Audiência</span><span class="pl" style="color:#8B5CF6;border-color:#8B5CF6">👨‍⚖️ Tribunal</span><span class="pl" style="color:#EA580C;border-color:#EA580C">👤 Atendimento</span><span class="pl" style="color:#16A34A;border-color:#16A34A">🟢 Pessoal</span></div>';
+
+// Group by date
+var dates={};for(var i=0;i<AG.length;i++){var a=AG[i];if(!dates[a.dt])dates[a.dt]=[];dates[a.dt].push(a)}
+var ks=Object.keys(dates).sort();
+for(var i=0;i<ks.length;i++){var dt=ks[i];var ds=dt.split("-");
+h+='<p style="font-size:12px;font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:0.5px" class="muted">'+ds[2]+'/'+ds[1]+' — '+["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][new Date(ds[0],ds[1]-1,ds[2]).getDay()]+'</p>';
+var evs=dates[dt];
+for(var j=0;j<evs.length;j++){var e=evs[j];var p=e.pid?gP(e.pid):null;
+h+='<div class="ev" style="background:'+e.cor+'0D;border-color:'+e.cor+'"><p class="et" style="color:'+e.cor+'">'+e.ti+' — '+e.hr+'</p>';
+if(p)h+='<p class="em">'+p.c+' — '+p.tj+' — '+p.tp+'</p>';
+h+='<p class="em">📍 '+e.loc+'</p></div>'}}
+
+h+='<button class="bt">+ Novo Compromisso</button></div>';return h}
+
+// ========== MENU ==========
+function rMenu(){
+var h='<div class="pd"><div class="mg">';
+var items=[
+{ic:"🔔",nm:"Alertas",ds:N.length+" novos",fn:"goAlerts()"},
+{ic:"🎥",nm:"Sala de Reunião",ds:"Criar reunião",fn:"goSala()"},
+{ic:"📚",nm:"Pesquisa",ds:"Jurisp. e Legislação",fn:"goPesquisa()"},
+{ic:"👥",nm:"Clientes",ds:CL.length+" ativos",fn:"goClientes()"},
+{ic:"📁",nm:"Documentos",ds:"Todos os processos",fn:"goDocs()"},
+{ic:"💰",nm:"Financeiro",ds:"Honorários e custas",fn:"goFin()"},
+{ic:"⚙️",nm:"Configurações",ds:"Tema, alertas, dados",fn:"goConfig()"}
+];
+for(var i=0;i<items.length;i++){var it=items[i];
+h+='<div class="mi" onclick="'+it.fn+'"><div class="mc">'+it.ic+'</div><p class="mn">'+it.nm+'</p><p class="md">'+it.ds+'</p></div>'}
+h+='</div>';
+h+='<div class="cd" style="text-align:center;margin-top:14px"><p style="font-size:20px;margin-bottom:4px">⚖️</p><p style="font-size:14px;font-weight:700" class="head">Escritório de Bolso</p><p style="font-size:11px" class="muted">Versão 1.0 — Protótipo</p><p style="font-size:11px;margin-top:4px" class="acc">Dr. Marcelo Pires — OAB/GO 12345</p></div>';
+h+='</div>';return h}
+
+// ========== MENU SCREENS ==========
+function goAlerts(){document.getElementById("hT").textContent="Alertas";sub=rAlerts();rS();document.getElementById("ct").scrollTop=0}
+function rAlerts(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="pls"><span class="pl on">Todos</span><span class="pl">⏱️ Prazos</span><span class="pl">📡 Movimentações</span><span class="pl">🤖 IA</span><span class="pl">💰 Financeiro</span></div>';
+for(var i=0;i<N.length;i++){var n=N[i];var p=gP(n.pid);
+h+='<div class="cd"><div class="rw" style="margin-bottom:6px"><div class="rs"><span style="font-size:16px">'+n.ic+'</span><span style="font-size:14px;font-weight:700" class="head">'+n.ti+'</span></div><span style="font-size:11px" class="muted">'+n.tm+'</span></div><p style="font-size:11px;font-weight:600;margin-bottom:6px" class="acc">'+p.c+' — '+p.n+' — '+p.tj+' — '+p.tp+'</p><p style="font-size:13px;line-height:1.6" class="body2">'+n.ms+'</p><div class="ai"><p style="font-size:10px;color:#B8962E;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px">Sugestão IA</p><p style="font-size:12px;line-height:1.5" class="body2">'+n.sg+'</p></div><div class="brow"><button class="bt">Agir agora</button><button class="bt bo">Adiar</button></div></div>'}
+h+='</div>';return h}
+
+function goSala(){document.getElementById("hT").textContent="Sala de Reunião";sub=rSala();rS();document.getElementById("ct").scrollTop=0}
+function rSala(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="cd" style="text-align:center;padding:24px"><p style="font-size:36px;margin-bottom:8px">🎥</p><p style="font-size:18px;font-weight:700" class="head">Sala de Reunião</p><p style="font-size:13px;margin-top:4px" class="muted">Crie uma videoconferência em 2 toques</p></div>';
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:12px" class="head">Nova Reunião</p>';
+h+='<p style="font-size:12px;font-weight:600;margin-bottom:4px" class="muted">Data e Hora</p><div class="sb2" style="margin-bottom:8px">📅 01/03/2026 às 14:00</div>';
+h+='<p style="font-size:12px;font-weight:600;margin-bottom:4px" class="muted">Participantes</p><div class="sb2" style="margin-bottom:4px">👤 João Oliveira — (62) 99333-4444</div><div class="sb2" style="margin-bottom:8px;color:#B8962E;cursor:pointer">+ Adicionar participante</div>';
+h+='<p style="font-size:12px;font-weight:600;margin-bottom:4px" class="muted">Assunto (opcional)</p><div class="sb2" style="margin-bottom:8px">Discussão sobre andamento — Ação de Indenização</div>';
+h+='<p style="font-size:12px;font-weight:600;margin-bottom:4px" class="muted">Processo vinculado (opcional)</p><div class="sb2" style="margin-bottom:8px">⚖️ João Oliveira — 0098765-43... — TJGO</div>';
+h+='<div class="rw" style="margin:12px 0"><span style="font-size:13px;font-weight:600" class="head">🔴 Gravar reunião?</span><div class="sw" onclick="this.classList.toggle(\'on\')"></div></div>';
+h+='<button class="bt" onclick="showSalaLink()" style="font-size:15px;padding:16px">🎥 Gerar Sala de Reunião</button></div>';
+
+h+='<div id="salaResult"></div>';
+
+h+='<div class="cd" style="margin-top:10px"><p style="font-size:13px;font-weight:700;margin-bottom:10px" class="head">Histórico de Reuniões</p>';
+h+='<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(27,43,75,0.06)"><span>🟢</span><div class="f1"><p style="font-size:13px;font-weight:600" class="head">Reunião com João Oliveira</p><p style="font-size:11px" class="muted">25/02/2026 • 45 min • Com gravação</p></div></div>';
+h+='<div style="display:flex;gap:8px;align-items:center;padding:10px 0"><span>🟢</span><div class="f1"><p style="font-size:13px;font-weight:600" class="head">Reunião com Empresa ABC</p><p style="font-size:11px" class="muted">22/02/2026 • 30 min</p></div></div>';
+h+='</div></div>';return h}
+
+function showSalaLink(){
+document.getElementById("salaResult").innerHTML='<div class="sr-link"><p style="font-size:14px;font-weight:700;margin-bottom:8px" class="head">✅ Sala Criada!</p><p style="font-size:13px;font-weight:700;color:#B8962E;word-break:break-all;margin-bottom:12px">https://sala.escritoriodebolso.app/r/abc123</p><p style="font-size:11px;margin-bottom:12px" class="muted">📅 01/03/2026 às 14:00 • 👤 1 participante</p><div class="brow"><button class="bt">📋 Copiar Link</button><button class="bt" style="background:linear-gradient(135deg,#25D366,#128C7E)">💬 Enviar WhatsApp</button></div><button class="bt bo" style="margin-top:6px">📧 Enviar Email</button><button class="bt" style="margin-top:6px;font-size:15px">🎥 Entrar na Sala</button></div>'}
+
+function goPesquisa(){document.getElementById("hT").textContent="Pesquisa";sub=rPesquisa();rS();document.getElementById("ct").scrollTop=0}
+function rPesquisa(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="sb2">🔍 Buscar por palavra-chave, tema, artigo...</div>';
+h+='<div class="pls"><span class="pl on" id="pqJ" onclick="setPq(\'j\')">📚 Jurisprudência</span><span class="pl" id="pqL" onclick="setPq(\'l\')">📖 Legislação</span></div>';
+h+='<div id="pqC">'+rPqJ()+'</div></div>';return h}
+
+function setPq(t){document.getElementById("pqJ").classList.toggle("on",t==="j");document.getElementById("pqL").classList.toggle("on",t==="l");document.getElementById("pqC").innerHTML=t==="j"?rPqJ():rPqL()}
+
+function rPqJ(){
+var h='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">';
+var fs=["Todos","STF","STJ","TST","TRFs","TJs"];for(var i=0;i<fs.length;i++)h+='<span class="fp'+(i===0?' on':'')+'">'+fs[i]+'</span>';h+='</div>';
+for(var i=0;i<JR.length;i++){var j=JR[i];
+h+='<div class="cd"><div class="rw" style="margin-bottom:6px"><span class="jb">'+j.tr+' — '+j.tu+'</span><span style="font-size:11px" class="muted">'+j.dt+'</span></div><p style="font-size:13px;font-weight:700" class="head">'+j.nm+'</p><p style="font-size:11px;margin:3px 0" class="muted">Rel. '+j.rl+'</p><p style="font-size:12px;font-weight:600;margin-bottom:6px" class="acc">'+j.tm+'</p><div class="gd"></div><p style="font-size:12px;line-height:1.6;margin-top:6px" class="body2">'+j.em+'</p><div class="brow"><button class="bt">📄 Voto Íntegra</button><button class="bt bo">📌 Salvar</button></div></div>'}
+return h}
+
+function rPqL(){
+var h='<p style="font-size:12px;margin-bottom:10px" class="muted">Selecione a legislação:</p><div class="lg">';
+for(var i=0;i<LG.length;i++){var l=LG[i];h+='<div class="li" onclick="showLeg(\''+l.id+'\')"><span style="font-size:28px">'+l.ic+'</span><p style="font-size:13px;font-weight:700;margin:6px 0 2px" class="head">'+l.nm+'</p><p style="font-size:10px" class="muted">'+l.le+'</p><p style="font-size:10px;color:#B8962E;font-weight:600">'+l.ar+' artigos</p></div>'}
+h+='</div>';return h}
+
+function showLeg(id){
+var l;for(var i=0;i<LG.length;i++)if(LG[i].id===id)l=LG[i];
+var h='<button class="bk" onclick="setPq(\'l\')">← Voltar</button>';
+h+='<div class="cd"><div class="rs" style="margin-bottom:10px"><span style="font-size:26px">'+l.ic+'</span><div><p style="font-size:15px;font-weight:700" class="head">'+l.nm+'</p><p style="font-size:11px" class="muted">'+l.le+'</p></div></div><div class="sb2" style="margin:0">🔍 Buscar artigo...</div></div>';
+h+='<div class="cd" style="border-color:rgba(184,150,46,0.18)"><div class="rw" style="margin-bottom:6px"><span style="font-size:15px;font-weight:800" class="acc">Art. 389</span><span style="font-size:10px;padding:3px 8px;border-radius:16px;background:rgba(27,43,75,0.03)" class="muted">Do Inadimplemento</span></div><div style="background:rgba(27,43,75,0.03);border-radius:10px;padding:12px;margin:8px 0;font-size:13px;line-height:1.7" class="body2">Não cumprida a obrigação, responde o devedor por perdas e danos, mais juros e atualização monetária segundo índices oficiais regularmente estabelecidos, e honorários de advogado.</div><p style="font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px" class="muted">Artigos relacionados</p>';
+var rl=["Art. 393 — Caso fortuito","Art. 395 — Mora","Art. 402 — Perdas e danos","Art. 475 — Resolução"];
+for(var i=0;i<rl.length;i++)h+='<div class="ri">'+rl[i]+'</div>';
+h+='</div><button class="bt">🤖 Analisar Artigo com IA</button>';
+document.getElementById("pqC").innerHTML=h}
+
+function goClientes(){document.getElementById("hT").textContent="Clientes";sub=rClientes();rS();document.getElementById("ct").scrollTop=0}
+function rClientes(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="sb2">🔍 Buscar cliente...</div>';
+for(var i=0;i<CL.length;i++){var c=CL[i];var dias=Math.floor(Math.random()*10)+1;
+h+='<div class="cd" style="cursor:pointer" onclick="showCli('+c.id+')"><div class="rw"><div class="rs"><div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#B8962E,#96790F);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px">'+c.nm.charAt(0)+'</div><div><p style="font-size:14px;font-weight:700" class="head">'+c.nm+'</p><p style="font-size:11px" class="muted">'+c.pids.length+' processo(s) • Último contato: '+c.ult+'</p></div></div></div></div>'}
+h+='<button class="bt">+ Novo Cliente</button></div>';return h}
+
+function showCli(id){
+var c;for(var i=0;i<CL.length;i++)if(CL[i].id===id)c=CL[i];
+var h='<div class="pd"><button class="bk" onclick="goClientes()">← Clientes</button>';
+h+='<div class="cd" style="text-align:center;padding:20px"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#B8962E,#96790F);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:22px;margin:0 auto 10px">'+c.nm.charAt(0)+'</div><p style="font-size:17px;font-weight:700" class="head">'+c.nm+'</p><p style="font-size:12px;margin-top:4px" class="muted">'+c.cpf+'</p></div>';
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="head">Dados de Contato</p><div class="fn-row"><span class="body2" style="font-size:13px">📱 Telefone</span><span class="head" style="font-size:13px;font-weight:600">'+c.tel+'</span></div><div class="fn-row"><span class="body2" style="font-size:13px">✉️ Email</span><span class="head" style="font-size:13px;font-weight:600">'+c.email+'</span></div></div>';
+
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="head">Processos</p>';
+for(var i=0;i<c.pids.length;i++){var p=gP(c.pids[i]);h+='<div class="skb" style="cursor:pointer" onclick="goProc('+p.id+')"><p style="font-size:13px;font-weight:600" class="head">'+p.tp+'</p><p class="pn" style="margin-top:2px">'+p.n+' — '+p.tj+'</p><p style="font-size:12px;margin-top:2px" class="muted">'+p.s+'</p></div>'}
+h+='</div>';
+
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="head">Enviar Mensagem</p><p style="font-size:12px;margin-bottom:8px" class="muted">Selecione um template ou gere com IA:</p>';
+var msgs=["Processo sem movimentação. Estou acompanhando.","Houve movimentação. Analisando e retorno em breve.","Audiência agendada. Precisamos conversar.","Sentença publicada. Vou analisar."];
+for(var i=0;i<msgs.length;i++)h+='<div class="ri" style="cursor:pointer">'+msgs[i]+'</div>';
+h+='<div class="brow"><button class="bt">🤖 Gerar com IA</button><button class="bt" style="background:linear-gradient(135deg,#25D366,#128C7E)">💬 Enviar WhatsApp</button></div></div>';
+
+h+='<button class="bt">🎥 Reunião com este Cliente</button>';
+h+='</div>';
+document.getElementById("hT").textContent=c.nm;sub=h;rS();document.getElementById("ct").scrollTop=0}
+
+function goDocs(){document.getElementById("hT").textContent="Documentos";sub=rAllDocs();rS();document.getElementById("ct").scrollTop=0}
+function rAllDocs(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="sb2">🔍 Buscar documento...</div>';
+h+='<div class="pls"><span class="pl on">Todos</span><span class="pl">📝 Petições</span><span class="pl">📄 Decisões</span><span class="pl">📎 Cliente</span></div>';
+for(var i=0;i<P.length;i++){var p=P[i];
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:8px" class="head">'+p.c+' — '+p.tp+'</p><p class="pn" style="margin-bottom:8px">'+p.n+'</p>';
+h+='<div class="rs" style="gap:6px;padding:6px 0;border-bottom:1px solid rgba(27,43,75,0.04)"><span>📝</span><span style="font-size:12px" class="body2">Petição Inicial.pdf</span></div>';
+h+='<div class="rs" style="gap:6px;padding:6px 0;border-bottom:1px solid rgba(27,43,75,0.04)"><span>📎</span><span style="font-size:12px" class="body2">Procuração.pdf</span></div>';
+if(i===2)h+='<div class="rs" style="gap:6px;padding:6px 0"><span>📄</span><span style="font-size:12px" class="body2">Sentença.pdf</span></div>';
+h+='</div>'}
+h+='<button class="bt">📤 Upload Documento</button></div>';return h}
+
+function goFin(){document.getElementById("hT").textContent="Financeiro";sub=rFinanceiro();rS();document.getElementById("ct").scrollTop=0}
+function rFinanceiro(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="cd" style="background:linear-gradient(145deg,#1B2B4B,#0F1A2E);border:none"><p style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px">Resumo Financeiro — Março 2026</p><div style="display:flex;gap:8px;margin-top:12px">';
+h+='<div style="flex:1;background:rgba(255,255,255,0.06);border-radius:12px;padding:12px"><p style="font-size:10px;color:rgba(255,255,255,0.5)">A Receber</p><p style="font-size:18px;font-weight:700;color:#D4AD3C">R$ 285k</p></div>';
+h+='<div style="flex:1;background:rgba(255,255,255,0.06);border-radius:12px;padding:12px"><p style="font-size:10px;color:rgba(255,255,255,0.5)">Recebido</p><p style="font-size:18px;font-weight:700;color:#4ADE80">R$ 42k</p></div>';
+h+='<div style="flex:1;background:rgba(255,255,255,0.06);border-radius:12px;padding:12px"><p style="font-size:10px;color:rgba(255,255,255,0.5)">Custas</p><p style="font-size:18px;font-weight:700;color:#FB7185">R$ 3,8k</p></div>';
+h+='</div></div>';
+
+h+='<div class="st" style="margin-top:4px"><span class="br" style="background:#B8962E"></span><h3 class="head">Por Processo</h3></div>';
+for(var i=0;i<FIN.proc.length;i++){var f=FIN.proc[i];var p=gP(f.pid);
+var scor=f.st==="atraso"?"#DC2626":f.st==="pago"?"#16A34A":"#B8962E";
+var slbl=f.st==="atraso"?"EM ATRASO":f.st==="pago"?"PAGO":"PENDENTE";
+h+='<div class="cd" style="padding:14px"><div class="rw" style="margin-bottom:6px"><span style="font-size:13px;font-weight:700" class="head">'+p.c+'</span><span style="font-size:10px;font-weight:700;color:'+scor+'">'+slbl+'</span></div><p style="font-size:11px;margin-bottom:6px" class="muted">'+p.tp+' — '+f.tipo+'</p><div class="fn-row" style="padding:6px 0"><span style="font-size:12px" class="body2">Total</span><span style="font-size:12px;font-weight:600" class="head">'+f.total+'</span></div><div class="fn-row" style="padding:6px 0"><span style="font-size:12px" class="body2">Recebido</span><span style="font-size:12px;font-weight:600;color:#16A34A">'+f.pago+'</span></div><div class="fn-row" style="padding:6px 0;border:none"><span style="font-size:12px" class="body2">Pendente</span><span style="font-size:12px;font-weight:700;color:'+scor+'">'+f.pend+'</span></div></div>'}
+h+='</div>';return h}
+
+function goConfig(){document.getElementById("hT").textContent="Configurações";sub=rConfig();rS();document.getElementById("ct").scrollTop=0}
+function rConfig(){
+var h='<div class="pd"><button class="bk" onclick="sub=null;go(\'menu\')">← Menu</button>';
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:12px" class="head">👤 Perfil</p><div style="display:flex;gap:12px;align-items:center"><div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#B8962E,#96790F);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px">MP</div><div><p style="font-size:15px;font-weight:700" class="head">Dr. Marcelo Pires</p><p style="font-size:12px" class="muted">OAB/GO 12345</p></div></div></div>';
+
+var sets=[
+{t:"Aparência",items:[{l:"Tema Escuro",tp:"toggle"},{l:"Tamanho da Fonte",tp:"info",v:"Normal"}]},
+{t:"Notificações",items:[{l:"Push Notifications",tp:"toggle",on:true},{l:"Alertas por WhatsApp",tp:"toggle"},{l:"Resumo Diário",tp:"toggle",on:true}]},
+{t:"Prazos",items:[{l:"Cidade (Feriados Municipais)",tp:"info",v:"Goiânia — GO"},{l:"Consulta aos Tribunais",tp:"info",v:"A cada 2 horas"},{l:"Mostrar Prazos na Agenda",tp:"toggle",on:true}]},
+{t:"Segurança",items:[{l:"Face ID / Touch ID",tp:"toggle",on:true},{l:"PIN de Acesso",tp:"info",v:"Ativado"},{l:"Tempo de Sessão",tp:"info",v:"15 minutos"}]},
+{t:"Dados",items:[{l:"Backup Automático",tp:"toggle",on:true},{l:"Último Backup",tp:"info",v:"28/02/2026 às 03:00"}]}
+];
+
+for(var i=0;i<sets.length;i++){var s=sets[i];
+h+='<div class="cd"><p style="font-size:14px;font-weight:700;margin-bottom:10px" class="head">'+s.t+'</p>';
+for(var j=0;j<s.items.length;j++){var it=s.items[j];
+h+='<div class="rw" style="padding:10px 0;'+(j<s.items.length-1?'border-bottom:1px solid rgba(27,43,75,0.06)':'')+'"><span style="font-size:13px" class="body2">'+it.l+'</span>';
+if(it.tp==="toggle")h+='<div class="sw'+(it.on?' on':'')+'" onclick="this.classList.toggle(\'on\')"></div>';
+else h+='<span style="font-size:12px;font-weight:600" class="muted">'+it.v+' ›</span>';
+h+='</div>'}
+h+='</div>'}
+
+h+='<button class="bt bo" style="color:#DC2626;border-color:rgba(220,38,38,0.2)">Sair da Conta</button>';
+h+='</div>';return h}
+
+// Init
+rTB();rS();
+</script>
+</body>
+</html>
